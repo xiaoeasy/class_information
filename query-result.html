@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>課程異動查詢結果 — 蛻變教育集團</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 獨立家長查詢結果頁專屬樣式（與 css/style.css 溫暖人文品牌風一致） */
+    body.query-result-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-page, #FAF8F4);
+      color: var(--text-primary, #1F2937);
+      margin: 0;
+    }
+
+    .qr-header {
+      background: var(--bg-card, #FFFDF9);
+      border-bottom: 1px solid var(--border-color, #E6DFD1);
+      border-top: 5px solid var(--dept-accent, #1E3A5F);
+      box-shadow: 0 4px 16px rgba(30, 58, 95, 0.05);
+    }
+
+    .qr-header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .qr-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .qr-brand-group .brand-logo {
+      height: 52px;
+      width: auto;
+      max-width: 170px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .qr-title-block {
+      min-width: 0;
+    }
+
+    .qr-campus-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(200, 155, 60, 0.16);
+      color: #8A6518;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .qr-dept-title {
+      margin: 0;
+      font-size: 1.28rem;
+      line-height: 1.3;
+      color: var(--brand-primary, #1E3A5F);
+      font-weight: 700;
+    }
+
+    .qr-header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .qr-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1.5px solid #D8CFC0;
+      background: #FFFFFF;
+      color: var(--brand-primary, #1E3A5F);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .qr-back-btn:hover {
+      background: #F6F0E4;
+      border-color: var(--brand-primary, #1E3A5F);
+    }
+
+    .qr-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #F3EFE7;
+      border: 1px solid #E5DCCB;
+      color: #5C6672;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .qr-sync-pill.is-synced {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #065F46;
+    }
+
+    .qr-sync-pill.is-error {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #991B1B;
+    }
+
+    .qr-main {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 顯眼提醒語與當前部門電話高亮區 */
+    .qr-notice-banner {
+      background: linear-gradient(135deg, #FFF9EB 0%, #FDF3DC 100%);
+      border: 1.5px solid #E8C97E;
+      border-left: 5px solid #C89B3C;
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(200, 155, 60, 0.1);
+    }
+
+    .qr-notice-text {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+      font-weight: 700;
+      color: #5C4312;
+    }
+
+    .qr-current-phone-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1.5px solid #E5D4AA;
+    }
+
+    .qr-current-phone-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .qr-current-phone-label {
+      font-size: 0.82rem;
+      color: #7A6331;
+      font-weight: 600;
+    }
+
+    .qr-current-phone-dept {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--brand-primary, #1E3A5F);
+    }
+
+    .qr-tel-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--brand-primary, #1E3A5F);
+      color: #FFFDF9;
+      text-decoration: none;
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: filter 0.15s ease;
+    }
+
+    .qr-tel-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    /* 無效頁面提示 */
+    .qr-invalid-box {
+      background: var(--bg-card, #FFFDF9);
+      border: 1.5px solid #FECACA;
+      border-radius: 16px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(30, 58, 95, 0.06);
+    }
+
+    .qr-invalid-title {
+      margin: 0 0 10px;
+      font-size: 1.25rem;
+      color: #991B1B;
+      font-weight: 700;
+    }
+
+    .qr-invalid-desc {
+      margin: 0 0 22px;
+      font-size: 0.96rem;
+      color: #5C6672;
+      line-height: 1.6;
+    }
+
+    .qr-primary-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 12px;
+      background: var(--brand-primary, #1E3A5F);
+      color: #FFFDF9;
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* 篩選工具列 */
+    .qr-toolbar {
+      background: var(--bg-card, #FFFDF9);
+      border: 1px solid var(--border-soft, #EAE4D8);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(30, 58, 95, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .qr-toolbar-controls {
+      display: grid;
+      grid-template-columns: 1fr 180px;
+      gap: 10px;
+    }
+
+    .qr-input,
+    .qr-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1.5px solid #D8CFC0;
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--text-primary, #1F2937);
+      font-size: 0.96rem;
+      box-sizing: border-box;
+    }
+
+    .qr-input:focus,
+    .qr-select:focus {
+      outline: none;
+      border-color: var(--brand-primary, #1E3A5F);
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
+    }
+
+    .qr-toolbar-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qr-count {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #5C6672;
+    }
+
+    .qr-export-all-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1E3A5F 0%, #2B5282 100%);
+      color: #FFFDF9;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(30, 58, 95, 0.18);
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .qr-export-all-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .qr-export-all-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .qr-export-all-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .qr-toast {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .qr-toast.is-visible {
+      display: block;
+    }
+
+    .qr-toast.is-success {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+    }
+
+    .qr-toast.is-warn {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+    }
+
+    /* 卡片式清單 */
+    .qr-result-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .qr-card {
+      background: var(--bg-card, #FFFDF9);
+      border: 1px solid var(--border-soft, #EAE4D8);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(30, 58, 95, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .qr-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #EFE9DD;
+      padding-bottom: 12px;
+    }
+
+    .qr-card-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qr-reason-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .qr-reason-badge.reason-reschedule {
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+
+    .qr-reason-badge.reason-makeup {
+      background: #DCFCE7;
+      color: #15803D;
+    }
+
+    .qr-reason-badge.reason-extra {
+      background: #FFEDD5;
+      color: #C2410C;
+    }
+
+    .qr-reason-badge.reason-cancel {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .qr-class-name {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--brand-primary, #1E3A5F);
+    }
+
+    .qr-teacher-tag {
+      font-size: 0.9rem;
+      color: #5C6672;
+      font-weight: 600;
+      background: #F6F0E4;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .qr-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .qr-detail-item {
+      background: #FAF8F4;
+      border: 1px solid #EFE9DD;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .qr-detail-item.is-highlight {
+      background: #F0F6FC;
+      border-color: #C9DEF2;
+    }
+
+    .qr-detail-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #7A828E;
+      letter-spacing: 0.03em;
+    }
+
+    .qr-detail-value {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #1F2937;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .qr-card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #E5DCCB;
+    }
+
+    .qr-updated-at {
+      font-size: 0.8rem;
+      color: #8A8F98;
+    }
+
+    .qr-cal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .qr-cal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+    }
+
+    .qr-cal-btn-google {
+      background: #EEF4FB;
+      border-color: #BFD6EE;
+      color: #1E3A5F;
+    }
+
+    .qr-cal-btn-google:hover {
+      background: #DCE9F7;
+    }
+
+    .qr-cal-btn-ics {
+      background: #FFF9EB;
+      border-color: #E2C379;
+      color: #7A5812;
+    }
+
+    .qr-cal-btn-ics:hover {
+      background: #FBEFC9;
+    }
+
+    .qr-cal-btn:disabled,
+    .qr-cal-btn.is-disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .qr-empty-state {
+      background: var(--bg-card, #FFFDF9);
+      border: 1px dashed #D8CFC0;
+      border-radius: 16px;
+      padding: 36px 20px;
+      text-align: center;
+      color: #6B7280;
+    }
+
+    .qr-empty-title {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--brand-primary, #1E3A5F);
+    }
+
+    .qr-empty-desc {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    /* 頁尾 5 部門聯絡電話總覽 */
+    .qr-footer {
+      background: #F4EFE4;
+      border-top: 1px solid #E4DAC6;
+      padding: 24px 16px 32px;
+      margin-top: auto;
+    }
+
+    .qr-footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .qr-footer-heading {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--brand-primary, #1E3A5F);
+    }
+
+    .qr-footer-notice {
+      margin: 0 0 16px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #6C521D;
+      line-height: 1.6;
+    }
+
+    .qr-phone-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+      list-style: none;
+      padding: 0;
+      margin: 0 0 18px;
+    }
+
+    .qr-phone-item {
+      background: #FFFDF9;
+      border: 1px solid #E5DCCB;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qr-phone-item.is-active {
+      border: 2px solid #C89B3C;
+      background: #FFFDF4;
+      box-shadow: 0 4px 12px rgba(200, 155, 60, 0.16);
+    }
+
+    .qr-phone-dept {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--brand-primary, #1E3A5F);
+    }
+
+    .qr-phone-link {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #8A6518;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .qr-phone-link:hover {
+      text-decoration: underline;
+    }
+
+    .qr-footer-copy {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #8B7E6A;
+      text-align: center;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .qr-header-inner {
+        padding: 14px 14px;
+      }
+
+      .qr-brand-group .brand-logo {
+        height: 44px;
+      }
+
+      .qr-dept-title {
+        font-size: 1.12rem;
+      }
+
+      .qr-toolbar-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .qr-export-all-btn {
+        width: 100%;
+      }
+
+      .qr-cal-actions {
+        width: 100%;
+      }
+
+      .qr-cal-btn {
+        flex: 1;
+        min-height: 42px;
+      }
+
+      .qr-current-phone-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .qr-tel-btn {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body class="query-result-page">
+  <header class="qr-header">
+    <div class="qr-header-inner">
+      <div class="qr-brand-group">
+        <img
+          src="assets/logo.png"
+          alt="蛻變教育集團 LOGO"
+          class="brand-logo"
+          onerror="this.onerror=null;this.src='assets/logo-placeholder.svg';"
+        >
+        <div class="qr-title-block">
+          <span id="queryCampusBadge" class="qr-campus-badge">家長與學生課程異動查詢</span>
+          <h1 id="queryDeptTitle" class="qr-dept-title">課程異動查詢結果</h1>
+        </div>
+      </div>
+
+      <div class="qr-header-actions">
+        <a href="query.html" class="qr-back-btn">重新選擇分校／部門</a>
+        <span id="syncStatus" class="qr-sync-pill" aria-live="polite">資料載入中…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="qr-main">
+    <!-- 公告提醒與當前查詢部門聯絡電話高亮卡片 -->
+    <section class="qr-notice-banner" aria-label="查詢提醒與聯絡電話">
+      <p class="qr-notice-text">詳細的課程異動資訊，請家長在LINE群組留言詢問或是來電查詢</p>
+      <div id="currentDeptPhoneCard" class="qr-current-phone-card" hidden>
+        <div class="qr-current-phone-info">
+          <span class="qr-current-phone-label">目前查詢部門聯絡電話</span>
+          <span id="currentDeptPhoneName" class="qr-current-phone-dept"></span>
+        </div>
+        <a id="currentDeptPhoneLink" class="qr-tel-btn" href="tel:"></a>
+      </div>
+    </section>
+
+    <!-- 無效 page 參數時顯示 -->
+    <section id="invalidPageSection" class="qr-invalid-box" hidden aria-live="polite">
+      <h2 class="qr-invalid-title">找不到對應的分校或部門</h2>
+      <p class="qr-invalid-desc">您所開啟的查詢網址未包含有效的分校與部門參數，請返回查詢入口重新選擇。</p>
+      <a href="query.html" class="qr-primary-link">返回選擇分校／部門</a>
+    </section>
+
+    <!-- 篩選與批次匯出工具列 -->
+    <section id="queryToolbarSection" class="qr-toolbar" aria-label="篩選與行事曆匯出">
+      <div class="qr-toolbar-controls">
+        <input
+          id="querySearchInput"
+          type="search"
+          class="qr-input"
+          placeholder="搜尋班級、授課教師或上課地點…"
+          aria-label="搜尋班級、授課教師或上課地點"
+        >
+        <select id="queryFilterReason" class="qr-select" aria-label="依異動事由篩選">
+          <option value="">全部事由</option>
+          <option value="調課">調課</option>
+          <option value="補課">補課</option>
+          <option value="加課">加課</option>
+          <option value="停課">停課</option>
+        </select>
+      </div>
+
+      <div class="qr-toolbar-bottom">
+        <span id="queryResultCount" class="qr-count">共 0 筆課程異動</span>
+        <button id="btnExportAllIcs" type="button" class="qr-export-all-btn">
+          一鍵匯出本部門全部異動 (.ics)
+        </button>
+      </div>
+
+      <div id="queryExportMessage" class="qr-toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- 課程異動卡片式清單 -->
+    <section id="resultSection" aria-label="課程異動清單">
+      <div id="resultList" class="qr-result-list"></div>
+    </section>
+  </main>
+
+  <footer class="qr-footer" role="contentinfo">
+    <div class="qr-footer-inner">
+      <h2 class="qr-footer-heading">各分校部門聯絡電話</h2>
+      <p class="qr-footer-notice">詳細的課程異動資訊，請家長在LINE群組留言詢問或是來電查詢</p>
+      <ul id="allPhonesList" class="qr-phone-grid">
+        <li class="qr-phone-item" data-page="huiwen-elementary">
+          <span class="qr-phone-dept">惠文校國小部 聯絡電話：</span>
+          <a class="qr-phone-link" href="tel:0422558093">(04)2255-8093</a>
+        </li>
+        <li class="qr-phone-item" data-page="huiwen-junior">
+          <span class="qr-phone-dept">惠文校國中部 聯絡電話：</span>
+          <a class="qr-phone-link" href="tel:0422510606">(04)2251-0606</a>
+        </li>
+        <li class="qr-phone-item" data-page="huiwen-senior">
+          <span class="qr-phone-dept">惠文校高中部 聯絡電話：</span>
+          <a class="qr-phone-link" href="tel:0422552270">(04)2255-2270</a>
+        </li>
+        <li class="qr-phone-item" data-page="xitun-elementary">
+          <span class="qr-phone-dept">西屯校國小部 聯絡電話：</span>
+          <a class="qr-phone-link" href="tel:0427021318">(04)2702-1318</a>
+        </li>
+        <li class="qr-phone-item" data-page="xitun-junior">
+          <span class="qr-phone-dept">西屯校國中部 聯絡電話：</span>
+          <a class="qr-phone-link" href="tel:0427088028">(04)2708-8028</a>
+        </li>
+      </ul>
+      <p class="qr-footer-copy">蛻變教育集團 ‧ 家長與學生課程異動查詢系統</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/calendar-export.js"></script>
+  <script src="js/query-result.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>蛻變教育集團 — 調補課登記系統</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <img src="assets/logo.png" alt="蛻變教育集團 LOGO" class="brand-logo" onerror="this.onerror=null;this.src='assets/logo-placeholder.svg';">
+        <div class="brand-titles">
+          <h1>蛻變教育集團 調補課登記系統</h1>
+          <p class="brand-subtitle">各分校與部門課程異動行政登錄與彙整平台</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="syncStatus" class="sync-status">本機儲存模式</span>
+        <button type="button" id="btnSyncNow" class="btn btn-sm btn-outline">立即同步</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <section class="hero-banner">
+      <div class="hero-text">
+        <h2>全集團課程異動管理總覽</h2>
+        <p>請選擇分校進入各部門登記頁面，或直接一鍵匯出全集團調補課 Excel 報表。</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" id="btnExportAll" class="btn btn-gold">匯出全集團 Excel (.xlsx)</button>
+      </div>
+    </section>
+
+    <section class="process-notice" aria-label="課程變動流程公告">
+      <h3 class="process-notice-title">蛻變教育集團課程變動流程，請老師務必配合：</h3>
+      <div class="process-grid">
+        <article class="process-card process-card-reschedule">
+          <h4 class="process-card-heading">01. 調課、補課流程</h4>
+          <ol class="process-steps">
+            <li>(1) 需事先徵得部門主管同意(行政倫理)</li>
+            <li>(2) 確定後由部門主管或教師告知行政(資訊對稱)</li>
+            <li>(3) 任課教師回報最高主管(薪資作業同步)</li>
+            <li>(4) 教師填報調補課系統(方便大家查詢)</li>
+          </ol>
+        </article>
+        <article class="process-card process-card-cancel-add">
+          <h4 class="process-card-heading">02. 停課、加課流程</h4>
+          <ol class="process-steps">
+            <li>(1) 需事先徵得最高主管同意(行政倫理與薪資同步)</li>
+            <li>(2) 確定後向部門主管以及行政同仁報備(資訊對稱)</li>
+            <li>(3) 教師填報調補課系統(方便大家查詢)</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="全集團統計">
+      <div class="stat-card">
+        <span class="stat-label">全集團總筆數</span>
+        <span class="stat-value" id="statTotal">0</span>
+      </div>
+      <div class="stat-card stat-tiaoke">
+        <span class="stat-label">調課</span>
+        <span class="stat-value" id="statTiaoke">0</span>
+      </div>
+      <div class="stat-card stat-buke">
+        <span class="stat-label">補課</span>
+        <span class="stat-value" id="statBuke">0</span>
+      </div>
+      <div class="stat-card stat-jiake">
+        <span class="stat-label">加課</span>
+        <span class="stat-value" id="statJiake">0</span>
+      </div>
+      <div class="stat-card stat-tingke">
+        <span class="stat-label">停課</span>
+        <span class="stat-value" id="statTingke">0</span>
+      </div>
+    </section>
+
+    <section aria-label="分校入口">
+      <div class="portal-grid">
+        <!-- 惠文校區 -->
+        <article class="portal-card card-campus-huiwen">
+          <div>
+            <div class="portal-card-top">
+              <div>
+                <h3>惠文校區</h3>
+                <p>包含國小部、國中部、高中部三個部門之調補課登記與紀錄管理。</p>
+              </div>
+              <span class="count-pill"><span data-campus-count="huiwen">0</span> 筆</span>
+            </div>
+            <div class="dept-tags" style="margin-top: 14px;">
+              <span class="dept-tag">國小部：<strong data-page-count="huiwen-elementary">0</strong> 筆</span>
+              <span class="dept-tag">國中部：<strong data-page-count="huiwen-junior">0</strong> 筆</span>
+              <span class="dept-tag">高中部：<strong data-page-count="huiwen-senior">0</strong> 筆</span>
+            </div>
+          </div>
+          <div class="portal-card-actions">
+            <a href="campus-huiwen.html" class="btn btn-primary">進入惠文校區</a>
+            <button type="button" class="btn btn-outline" data-export-campus="huiwen">匯出分校 Excel</button>
+          </div>
+        </article>
+
+        <!-- 西屯校區 -->
+        <article class="portal-card card-campus-xitun">
+          <div>
+            <div class="portal-card-top">
+              <div>
+                <h3>西屯校區</h3>
+                <p>包含國小部、國中部兩個部門之調補課登記與紀錄管理。</p>
+              </div>
+              <span class="count-pill"><span data-campus-count="xitun">0</span> 筆</span>
+            </div>
+            <div class="dept-tags" style="margin-top: 14px;">
+              <span class="dept-tag">國小部：<strong data-page-count="xitun-elementary">0</strong> 筆</span>
+              <span class="dept-tag">國中部：<strong data-page-count="xitun-junior">0</strong> 筆</span>
+            </div>
+          </div>
+          <div class="portal-card-actions">
+            <a href="campus-xitun.html" class="btn btn-primary">進入西屯校區</a>
+            <button type="button" class="btn btn-outline" data-export-campus="xitun">匯出分校 Excel</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    蛻變教育集團 調補課登記系統 · 行政內部使用
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/xlsx-export.js"></script>
+  <script src="js/portal-page.js"></script>
+  <script>
+    window.PortalPage && window.PortalPage.init('portal');
+  </script>
+</body>
+</html>

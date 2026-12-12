@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>西屯校國中部 — 蛻變教育集團調補課登記系統</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dept-junior">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <a href="index.html" aria-label="返回調補課登記首頁">
+          <img
+            src="assets/logo.png"
+            alt="蛻變教育集團 LOGO"
+            class="brand-logo"
+            onerror="this.onerror=null;this.src='assets/logo-placeholder.svg';"
+          >
+        </a>
+        <div class="brand-titles">
+          <h1>西屯校國中部 調補課登記</h1>
+          <p class="brand-subtitle">蛻變教育集團 · 西屯校區國中部</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="dept-tag">聯絡電話：(04)2708-8028</span>
+        <span id="syncStatus" class="sync-status" role="status" aria-live="polite">本機儲存模式</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar">
+    <div class="breadcrumb-inner">
+      <nav class="breadcrumb-nav" aria-label="麵包屑導覽">
+        <a href="index.html">調補課登記首頁</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="campus-xitun.html">西屯校區</a>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-current">西屯校國中部</span>
+      </nav>
+      <a href="campus-xitun.html" class="btn btn-sm btn-ghost">返回西屯校區</a>
+    </div>
+  </div>
+
+  <main class="page-container">
+    <section class="card card-accent" aria-labelledby="formHeading">
+      <div class="card-header">
+        <h2 id="formHeading" class="card-title">
+          <span class="card-title-dot" aria-hidden="true"></span>
+          新增／修改課程異動登記
+        </h2>
+        <span class="form-hint" style="margin-top: 0;">按 Enter 跳下一欄，Ctrl+Enter 快速送出</span>
+      </div>
+
+      <form id="scheduleForm" novalidate>
+        <input type="hidden" id="editingId" value="">
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="field_teacher">
+              授課教師 <span class="required-badge">必填</span>
+            </label>
+            <input
+              type="text"
+              id="field_teacher"
+              name="teacher"
+              class="form-control"
+              placeholder="請輸入授課教師姓名"
+              required
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="form-field">
+            <label for="field_reason">
+              異動事由 <span class="required-badge">必填</span>
+            </label>
+            <select id="field_reason" name="reason" class="form-control" required>
+              <option value="">請選擇異動事由</option>
+              <option value="調課">調課</option>
+              <option value="補課">補課</option>
+              <option value="加課">加課</option>
+              <option value="停課">停課</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="field_className">
+              異動班級 <span class="required-badge">必填</span>
+            </label>
+            <input
+              type="text"
+              id="field_className"
+              name="className"
+              class="form-control"
+              placeholder="例：國二數學資優班"
+              required
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div id="origScheduleGroup" class="schedule-group">
+          <p class="schedule-group-title">
+            原定上課時段
+            <span id="origRequiredBadge" class="required-badge">必填</span>
+          </p>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="field_origDate">原定日期</label>
+              <input type="date" id="field_origDate" name="origDate" class="form-control">
+            </div>
+
+            <div class="form-field">
+              <label for="field_origPeriod">原定時段</label>
+              <select id="field_origPeriod" name="origPeriod" class="form-control">
+                <option value="">請選擇</option>
+                <option value="上午">上午</option>
+                <option value="中午">中午</option>
+                <option value="下午">下午</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="field_origTime">原定時間</label>
+              <input
+                type="text"
+                id="field_origTime"
+                name="origTime"
+                class="form-control"
+                placeholder="選時段自動帶入，可微調（例：09:00-12:00）"
+                autocomplete="off"
+              >
+            </div>
+          </div>
+        </div>
+
+        <div id="newScheduleGroup" class="schedule-group">
+          <p class="schedule-group-title">
+            變更上課時段
+            <span id="newRequiredBadge" class="required-badge">必填</span>
+          </p>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="field_newDate">變更日期</label>
+              <input type="date" id="field_newDate" name="newDate" class="form-control">
+            </div>
+
+            <div class="form-field">
+              <label for="field_newPeriod">變更時段</label>
+              <select id="field_newPeriod" name="newPeriod" class="form-control">
+                <option value="">請選擇</option>
+                <option value="上午">上午</option>
+                <option value="中午">中午</option>
+                <option value="下午">下午</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="field_newTime">變更時間</label>
+              <input
+                type="text"
+                id="field_newTime"
+                name="newTime"
+                class="form-control"
+                placeholder="選時段自動帶入，可微調（例：13:30-16:30）"
+                autocomplete="off"
+              >
+            </div>
+          </div>
+        </div>
+
+        <div id="newLocationGroup" class="schedule-group">
+          <div class="form-field">
+            <label for="field_newLocation">
+              變更後上課地點
+              <span id="locRequiredBadge" class="required-badge">必填</span>
+            </label>
+            <input
+              type="text"
+              id="field_newLocation"
+              name="newLocation"
+              class="form-control"
+              placeholder="例：西屯校 302 教室"
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="btnSubmit" class="btn btn-primary">新增登記</button>
+          <button type="button" id="btnCancelEdit" class="btn btn-outline" hidden>取消修改</button>
+          <button type="button" id="btnResetForm" class="btn btn-ghost">清空表單</button>
+        </div>
+
+        <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="recordsHeading">
+      <div class="card-header">
+        <h2 id="recordsHeading" class="card-title">
+          <span class="card-title-dot" aria-hidden="true"></span>
+          已登記異動紀錄
+        </h2>
+        <span id="recordCount" class="record-count">共 0 筆</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-filters">
+          <label for="filterReason" class="sr-only">依異動事由篩選</label>
+          <select id="filterReason" class="form-control" aria-label="依異動事由篩選">
+            <option value="">全部事由</option>
+            <option value="調課">調課</option>
+            <option value="補課">補課</option>
+            <option value="加課">加課</option>
+            <option value="停課">停課</option>
+          </select>
+
+          <label for="searchInput" class="sr-only">搜尋異動紀錄</label>
+          <input
+            type="search"
+            id="searchInput"
+            class="form-control"
+            placeholder="搜尋教師、班級、地點或日期…"
+            aria-label="搜尋異動紀錄"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" id="btnExportXlsx" class="btn btn-gold">匯出本頁 Excel</button>
+          <button type="button" id="btnClearAll" class="btn btn-danger-outline">清除本頁全部</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table id="recordsTable" class="records-table">
+          <thead>
+            <tr>
+              <th scope="col">序號</th>
+              <th scope="col">異動事由</th>
+              <th scope="col">授課教師</th>
+              <th scope="col">異動班級</th>
+              <th scope="col">原定上課時段</th>
+              <th scope="col">變更上課時段</th>
+              <th scope="col">變更後上課地點</th>
+              <th scope="col">登記時間</th>
+              <th scope="col">操作</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    蛻變教育集團 西屯校國中部 · 調補課登記系統 · 聯絡電話：<a href="tel:0427088028">(04)2708-8028</a>
+  </footer>
+
+  <div
+    id="passwordModal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="passwordModalTitle"
+    aria-describedby="passwordModalDesc"
+    hidden
+  >
+    <div class="modal-dialog">
+      <h3 id="passwordModalTitle">管理員密碼驗證</h3>
+      <p id="passwordModalDesc">此操作需要驗證管理密碼以確認執行。</p>
+      <div class="form-field">
+        <label for="passwordInput">管理密碼</label>
+        <input
+          type="password"
+          id="passwordInput"
+          class="form-control"
+          placeholder="請輸入管理密碼"
+          autocomplete="off"
+        >
+        <div id="passwordError" class="modal-error" role="alert" aria-live="assertive" hidden></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btnPasswordCancel" class="btn btn-ghost">取消</button>
+        <button type="button" id="btnPasswordConfirm" class="btn btn-danger">確認執行</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/xlsx-export.js"></script>
+  <script src="js/schedule-page.js"></script>
+  <script>
+    window.SchedulePage && window.SchedulePage.init('xitun-junior');
+  </script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>蛻變教育集團 — 課程異動查詢</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 獨立查詢入口頁專屬佈局樣式（與 css/style.css 溫暖人文品牌風協調） */
+    body.query-entry-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-page, #FAF8F4);
+      color: var(--text-primary, #1F2937);
+      margin: 0;
+    }
+
+    .query-entry-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px 24px;
+    }
+
+    .query-entry-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card, #FFFDF9);
+      border: 1px solid var(--border-soft, #EAE4D8);
+      border-top: 5px solid var(--brand-primary, #1E3A5F);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(30, 58, 95, 0.08);
+      padding: 36px 32px 32px;
+      box-sizing: border-box;
+    }
+
+    .query-entry-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .query-entry-header .brand-logo {
+      display: block;
+      margin: 0 auto 16px;
+      max-height: 76px;
+      max-width: 240px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .query-entry-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(200, 155, 60, 0.14);
+      color: #8A6518;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .query-entry-title {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      line-height: 1.35;
+      color: var(--brand-primary, #1E3A5F);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .query-entry-subtitle {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-muted, #5C6672);
+    }
+
+    .query-entry-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #E4DAC8, transparent);
+      margin: 22px 0 24px;
+    }
+
+    .query-entry-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .query-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .query-field label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--brand-primary, #1E3A5F);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .query-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--brand-primary, #1E3A5F);
+      color: #FFFDF9;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .query-select {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      color: var(--text-primary, #1F2937);
+      background-color: #FFFFFF;
+      border: 1.5px solid #D8CFC0;
+      border-radius: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      box-sizing: border-box;
+      cursor: pointer;
+    }
+
+    .query-select:focus {
+      outline: none;
+      border-color: var(--brand-primary, #1E3A5F);
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.14);
+    }
+
+    .query-select:disabled {
+      background-color: #F3EFE7;
+      color: #8A9099;
+      cursor: not-allowed;
+    }
+
+    .query-entry-error {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #B91C1C;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .query-entry-error.is-visible {
+      display: block;
+    }
+
+    .query-submit-btn {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 4px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1E3A5F 0%, #284B78 100%);
+      color: #FFFDF9;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(30, 58, 95, 0.2);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .query-submit-btn:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 8px 22px rgba(30, 58, 95, 0.26);
+    }
+
+    .query-submit-btn:active {
+      transform: translateY(1px);
+    }
+
+    .query-submit-btn:focus-visible {
+      outline: 3px solid rgba(200, 155, 60, 0.6);
+      outline-offset: 2px;
+    }
+
+    .query-entry-footer {
+      width: 100%;
+      max-width: 520px;
+      margin: 20px auto 0;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: #F6F0E4;
+      border: 1px solid #E8DEC9;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    .query-footer-notice {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: #5E4A24;
+      font-weight: 500;
+    }
+
+    .query-footer-brand {
+      margin: 8px 0 0;
+      font-size: 0.8rem;
+      color: #8B7E6A;
+    }
+
+    @media (max-width: 480px) {
+      .query-entry-shell {
+        padding: 20px 14px 24px;
+      }
+
+      .query-entry-card {
+        padding: 28px 20px 24px;
+        border-radius: 16px;
+      }
+
+      .query-entry-title {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body class="query-entry-page">
+  <main class="query-entry-shell">
+    <section class="query-entry-card" aria-labelledby="queryPageTitle">
+      <header class="query-entry-header">
+        <img
+          src="assets/logo.png"
+          alt="蛻變教育集團 LOGO"
+          class="brand-logo"
+          onerror="this.onerror=null;this.src='assets/logo-placeholder.svg';"
+        >
+        <span class="query-entry-badge">家長與學生專屬查詢</span>
+        <h1 id="queryPageTitle" class="query-entry-title">蛻變教育集團 — 課程異動查詢</h1>
+        <p class="query-entry-subtitle">請依序選擇分校與部門，即可查看最新調課、補課、加課與停課資訊</p>
+      </header>
+
+      <div class="query-entry-divider" aria-hidden="true"></div>
+
+      <form id="queryEntryForm" class="query-entry-form" novalidate>
+        <div class="query-field">
+          <label for="queryCampus">
+            <span class="query-step-num" aria-hidden="true">1</span>
+            分校別
+          </label>
+          <select id="queryCampus" name="campus" class="query-select" required>
+            <option value="">請選擇分校</option>
+            <option value="huiwen">惠文校區</option>
+            <option value="xitun">西屯校區</option>
+          </select>
+        </div>
+
+        <div class="query-field">
+          <label for="queryDept">
+            <span class="query-step-num" aria-hidden="true">2</span>
+            部門別
+          </label>
+          <select id="queryDept" name="dept" class="query-select" disabled required>
+            <option value="">請先選擇分校</option>
+          </select>
+        </div>
+
+        <div id="queryEntryError" class="query-entry-error" role="alert" aria-live="polite"></div>
+
+        <button id="btnEnterQuery" type="submit" class="query-submit-btn">
+          進入查詢
+        </button>
+      </form>
+    </section>
+
+    <footer class="query-entry-footer" role="contentinfo">
+      <p class="query-footer-notice">詳細的課程異動資訊，請家長在LINE群組留言詢問或是來電查詢</p>
+      <p class="query-footer-brand">蛻變教育集團 ‧ 課程異動公告查詢系統</p>
+    </footer>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/query-entry.js"></script>
+</body>
+</html>

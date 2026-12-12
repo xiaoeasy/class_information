@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>西屯校區 — 蛻變教育集團調補課登記系統</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <img src="assets/logo.png" alt="蛻變教育集團 LOGO" class="brand-logo" onerror="this.onerror=null;this.src='assets/logo-placeholder.svg';">
+        <div class="brand-titles">
+          <h1>西屯校區 調補課登記</h1>
+          <p class="brand-subtitle">蛻變教育集團 · 國小部／國中部</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="syncStatus" class="sync-status">本機儲存模式</span>
+        <button type="button" id="btnSyncNow" class="btn btn-sm btn-outline">立即同步</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar">
+    <div class="breadcrumb-inner">
+      <nav class="breadcrumb-nav" aria-label="麵包屑導覽">
+        <a href="index.html">調補課登記首頁</a>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-current">西屯校區</span>
+      </nav>
+      <a href="index.html" class="btn btn-sm btn-ghost">返回首頁</a>
+    </div>
+  </div>
+
+  <main class="page-container">
+    <section class="hero-banner">
+      <div class="hero-text">
+        <h2>西屯校區 — 部門選擇</h2>
+        <p>請點選所屬部門進行調課、補課、加課或停課登記，或一鍵匯出西屯校區全部紀錄。</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-gold" data-export-campus="xitun">匯出西屯校區 Excel (.xlsx)</button>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="西屯校區統計">
+      <div class="stat-card">
+        <span class="stat-label">西屯校區總筆數</span>
+        <span class="stat-value" id="statTotal">0</span>
+      </div>
+      <div class="stat-card stat-tiaoke">
+        <span class="stat-label">調課</span>
+        <span class="stat-value" id="statTiaoke">0</span>
+      </div>
+      <div class="stat-card stat-buke">
+        <span class="stat-label">補課</span>
+        <span class="stat-value" id="statBuke">0</span>
+      </div>
+      <div class="stat-card stat-jiake">
+        <span class="stat-label">加課</span>
+        <span class="stat-value" id="statJiake">0</span>
+      </div>
+      <div class="stat-card stat-tingke">
+        <span class="stat-label">停課</span>
+        <span class="stat-value" id="statTingke">0</span>
+      </div>
+    </section>
+
+    <section aria-label="西屯校區部門列表">
+      <div class="portal-grid">
+        <!-- 西屯校國小部 -->
+        <article class="portal-card card-elementary">
+          <div>
+            <div class="portal-card-top">
+              <div>
+                <h3>西屯校國小部</h3>
+                <p>國小部課程調動、補課、加課與停課行政登記。</p>
+              </div>
+              <span class="count-pill"><span data-page-count="xitun-elementary">0</span> 筆</span>
+            </div>
+            <p class="portal-card-meta" style="margin-top: 12px;">聯絡電話：(04)2702-1318</p>
+          </div>
+          <div class="portal-card-actions">
+            <a href="xitun-elementary.html" class="btn btn-primary">進入登記</a>
+            <button type="button" class="btn btn-outline" data-export-page="xitun-elementary">匯出 Excel</button>
+          </div>
+        </article>
+
+        <!-- 西屯校國中部 -->
+        <article class="portal-card card-junior">
+          <div>
+            <div class="portal-card-top">
+              <div>
+                <h3>西屯校國中部</h3>
+                <p>國中部課程調動、補課、加課與停課行政登記。</p>
+              </div>
+              <span class="count-pill"><span data-page-count="xitun-junior">0</span> 筆</span>
+            </div>
+            <p class="portal-card-meta" style="margin-top: 12px;">聯絡電話：(04)2708-8028</p>
+          </div>
+          <div class="portal-card-actions">
+            <a href="xitun-junior.html" class="btn btn-primary">進入登記</a>
+            <button type="button" class="btn btn-outline" data-export-page="xitun-junior">匯出 Excel</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    蛻變教育集團 西屯校區 · 調補課登記系統
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/xlsx-export.js"></script>
+  <script src="js/portal-page.js"></script>
+  <script>
+    window.PortalPage && window.PortalPage.init('xitun');
+  </script>
+</body>
+</html>
