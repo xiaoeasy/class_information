@@ -349,7 +349,7 @@
       googleLink.href = googleUrl;
       googleLink.target = '_blank';
       googleLink.rel = 'noopener noreferrer';
-      googleLink.textContent = '加入 Google 日曆';
+      googleLink.textContent = '加到安卓手機行事曆';
       actions.appendChild(googleLink);
     } else {
       var disabledGoogle = doc.createElement('button');
@@ -357,14 +357,14 @@
       disabledGoogle.className = 'qr-cal-btn qr-cal-btn-google is-disabled';
       disabledGoogle.disabled = true;
       disabledGoogle.title = '此筆紀錄尚未填寫日期，無法建立行事曆事件';
-      disabledGoogle.textContent = '加入 Google 日曆';
+      disabledGoogle.textContent = '加到安卓手機行事曆';
       actions.appendChild(disabledGoogle);
     }
 
     var icsBtn = doc.createElement('button');
     icsBtn.type = 'button';
     icsBtn.className = 'qr-cal-btn qr-cal-btn-ics';
-    icsBtn.textContent = '下載 .ics 行事曆檔';
+    icsBtn.textContent = '加到蘋果手機行事曆';
 
     if (!googleUrl || !calExport) {
       icsBtn.disabled = true;
