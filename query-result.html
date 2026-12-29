@@ -290,6 +290,113 @@
       gap: 10px;
     }
 
+    .qr-toolbar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 班級快速篩選膠囊列 */
+    .qr-class-chips-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qr-class-chips-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #6B7280;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .qr-class-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .qr-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #DDD4C3;
+      background: #FAF8F4;
+      color: #374151;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .qr-chip:hover {
+      border-color: var(--brand-primary, #1E3A5F);
+      background: #F1ECE1;
+    }
+
+    .qr-chip.is-active {
+      background: var(--brand-primary, #1E3A5F);
+      border-color: var(--brand-primary, #1E3A5F);
+      color: #FFFDF9;
+    }
+
+    .qr-chip-count {
+      font-size: 0.76rem;
+      opacity: 0.82;
+    }
+
+    /* 過期紀錄切換按鈕 */
+    .qr-expired-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #D8CFC0;
+      background: #FFFFFF;
+      color: #5C6672;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .qr-expired-toggle:hover {
+      background: #F6F0E4;
+      border-color: #C89B3C;
+      color: #5C4312;
+    }
+
+    .qr-expired-toggle.is-active {
+      background: #FFF9EB;
+      border-color: #C89B3C;
+      color: #7A5812;
+    }
+
+    /* 已過期卡片視覺淡化與標記 */
+    .qr-card.is-expired {
+      opacity: 0.78;
+      background: #F8F6F1;
+      border-style: dashed;
+    }
+
+    .qr-expired-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      color: #4B5563;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
     .qr-count {
       font-size: 0.92rem;
       font-weight: 600;
@@ -638,23 +745,175 @@
 
     @media (max-width: 640px) {
       .qr-header-inner {
-        padding: 14px 14px;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .qr-brand-group {
+        gap: 10px;
       }
 
       .qr-brand-group .brand-logo {
-        height: 44px;
+        height: 36px;
+        max-width: 120px;
+      }
+
+      .qr-campus-badge {
+        font-size: 0.72rem;
+        padding: 1px 8px;
+        margin-bottom: 2px;
       }
 
       .qr-dept-title {
-        font-size: 1.12rem;
+        font-size: 1.04rem;
+      }
+
+      .qr-header-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .qr-back-btn {
+        padding: 6px 11px;
+        font-size: 0.82rem;
+      }
+
+      .qr-sync-pill {
+        padding: 4px 9px;
+        font-size: 0.75rem;
+      }
+
+      .qr-main {
+        padding: 12px 12px 24px;
+        gap: 10px;
+      }
+
+      .qr-notice-banner {
+        padding: 10px 12px;
+        gap: 8px;
+        border-radius: 12px;
+      }
+
+      .qr-notice-text {
+        font-size: 0.86rem;
+        line-height: 1.45;
+      }
+
+      .qr-current-phone-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .qr-current-phone-label {
+        font-size: 0.72rem;
+      }
+
+      .qr-current-phone-dept {
+        font-size: 0.88rem;
+      }
+
+      .qr-tel-btn {
+        padding: 7px 11px;
+        font-size: 0.82rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .qr-toolbar {
+        padding: 11px 12px;
+        gap: 8px;
+        border-radius: 12px;
       }
 
       .qr-toolbar-controls {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 104px;
+        gap: 6px;
+      }
+
+      .qr-input,
+      .qr-select {
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 0.88rem;
+      }
+
+      .qr-class-chips-wrap {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+      }
+
+      .qr-class-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 3px;
+        scrollbar-width: thin;
+      }
+
+      .qr-chip {
+        padding: 5px 10px;
+        font-size: 0.82rem;
+        flex-shrink: 0;
+      }
+
+      .qr-toolbar-bottom {
+        gap: 8px;
+      }
+
+      .qr-count {
+        font-size: 0.84rem;
+      }
+
+      .qr-expired-toggle {
+        padding: 5px 10px;
+        font-size: 0.78rem;
       }
 
       .qr-export-all-btn {
         width: 100%;
+        padding: 9px 12px;
+        font-size: 0.86rem;
+      }
+
+      .qr-result-list {
+        gap: 10px;
+      }
+
+      .qr-card {
+        padding: 13px 14px;
+        gap: 10px;
+        border-radius: 13px;
+      }
+
+      .qr-card-top {
+        padding-bottom: 8px;
+        gap: 6px;
+      }
+
+      .qr-class-name {
+        font-size: 1.04rem;
+      }
+
+      .qr-teacher-tag {
+        font-size: 0.82rem;
+        padding: 3px 8px;
+      }
+
+      .qr-card-grid {
+        gap: 7px;
+      }
+
+      .qr-detail-item {
+        padding: 8px 10px;
+      }
+
+      .qr-detail-value {
+        font-size: 0.9rem;
       }
 
       .qr-cal-actions {
@@ -663,16 +922,9 @@
 
       .qr-cal-btn {
         flex: 1;
-        min-height: 42px;
-      }
-
-      .qr-current-phone-card {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .qr-tel-btn {
-        justify-content: center;
+        min-height: 40px;
+        padding: 7px 10px;
+        font-size: 0.84rem;
       }
     }
   </style>
@@ -739,8 +991,18 @@
         </select>
       </div>
 
+      <div id="classFilterWrap" class="qr-class-chips-wrap" hidden>
+        <span class="qr-class-chips-label">班級快篩：</span>
+        <div id="classFilterBar" class="qr-class-chips" role="group" aria-label="依班級快速篩選"></div>
+      </div>
+
       <div class="qr-toolbar-bottom">
-        <span id="queryResultCount" class="qr-count">共 0 筆課程異動</span>
+        <div class="qr-toolbar-meta">
+          <span id="queryResultCount" class="qr-count">共 0 筆課程異動</span>
+          <button id="toggleExpiredBtn" type="button" class="qr-expired-toggle" hidden aria-pressed="false">
+            顯示已過期 (0)
+          </button>
+        </div>
         <button id="btnExportAllIcs" type="button" class="qr-export-all-btn">
           一鍵匯出本部門全部異動 (.ics)
         </button>
