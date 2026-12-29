@@ -82,21 +82,37 @@
     return y + '-' + m + '-' + d;
   }
 
-  function getEffectiveDate(rec) {
-    if (!rec) return '';
-    var raw = rec.reason === '停課'
-      ? (rec.origDate || rec.newDate || '')
-      : (rec.newDate || rec.origDate || '');
+  function normalizeIsoDate(raw) {
+    if (!raw) return '';
     var str = String(raw).trim();
     var m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
     if (!m) return '';
     return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
   }
 
+  function getEffectiveDate(rec) {
+    if (!rec) return '';
+    var raw = rec.reason === '停課'
+      ? (rec.origDate || rec.newDate || '')
+      : (rec.newDate || rec.origDate || '');
+    return normalizeIsoDate(raw);
+  }
+
+  function getLatestDate(rec) {
+    if (!rec) return '';
+    var orig = normalizeIsoDate(rec.origDate);
+    var next = normalizeIsoDate(rec.newDate);
+    if (orig && next) {
+      return orig > next ? orig : next;
+    }
+    return next || orig || '';
+  }
+
   function isRecordExpired(rec, todayIso) {
-    var eff = getEffectiveDate(rec);
-    if (!eff) return false;
-    return eff < todayIso;
+    // 原定上課日期與變更上課日期「兩個日期都已過去」才判定為過期
+    var latest = getLatestDate(rec);
+    if (!latest) return false;
+    return latest < todayIso;
   }
 
   function getEl(id) {
