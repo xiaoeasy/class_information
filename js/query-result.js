@@ -69,8 +69,35 @@
     pageKey: '',
     pageMeta: null,
     allRecords: [],
+    selectedClass: '',
+    showExpired: false,
     toastTimer: null
   };
+
+  function getTodayIsoDate() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = ('0' + (now.getMonth() + 1)).slice(-2);
+    var d = ('0' + now.getDate()).slice(-2);
+    return y + '-' + m + '-' + d;
+  }
+
+  function getEffectiveDate(rec) {
+    if (!rec) return '';
+    var raw = rec.reason === '停課'
+      ? (rec.origDate || rec.newDate || '')
+      : (rec.newDate || rec.origDate || '');
+    var str = String(raw).trim();
+    var m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if (!m) return '';
+    return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  }
+
+  function isRecordExpired(rec, todayIso) {
+    var eff = getEffectiveDate(rec);
+    if (!eff) return false;
+    return eff < todayIso;
+  }
 
   function getEl(id) {
     return doc.getElementById(id);
@@ -222,14 +249,101 @@
     renderList();
   }
 
-  function getFilteredRecords() {
+  function getTimeScopedRecords() {
+    var todayIso = getTodayIsoDate();
+    var active = [];
+    var expired = [];
+    for (var i = 0; i < state.allRecords.length; i++) {
+      var rec = state.allRecords[i];
+      if (!rec) continue;
+      if (isRecordExpired(rec, todayIso)) {
+        expired.push(rec);
+      } else {
+        active.push(rec);
+      }
+    }
+    return {
+      todayIso: todayIso,
+      active: active,
+      expired: expired,
+      scoped: state.showExpired ? active.concat(expired) : active
+    };
+  }
+
+  function renderClassChips(scopedRecords) {
+    var wrap = getEl('classFilterWrap');
+    var bar = getEl('classFilterBar');
+    if (!wrap || !bar) return;
+
+    var counts = {};
+    var names = [];
+    for (var i = 0; i < scopedRecords.length; i++) {
+      var cls = (scopedRecords[i].className || '').trim();
+      if (!cls) continue;
+      if (!counts[cls]) {
+        counts[cls] = 0;
+        names.push(cls);
+      }
+      counts[cls] += 1;
+    }
+
+    if (state.selectedClass && !counts[state.selectedClass]) {
+      state.selectedClass = '';
+    }
+
+    while (bar.firstChild) {
+      bar.removeChild(bar.firstChild);
+    }
+
+    if (names.length <= 1) {
+      wrap.hidden = true;
+      return;
+    }
+
+    wrap.hidden = false;
+    names.sort(function (a, b) {
+      return a.localeCompare(b, 'zh-Hant');
+    });
+
+    function createChip(label, value, count) {
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'qr-chip' + (state.selectedClass === value ? ' is-active' : '');
+      btn.setAttribute('aria-pressed', state.selectedClass === value ? 'true' : 'false');
+      btn.textContent = label;
+
+      var span = doc.createElement('span');
+      span.className = 'qr-chip-count';
+      span.textContent = '(' + count + ')';
+      btn.appendChild(span);
+
+      btn.addEventListener('click', function () {
+        state.selectedClass = (state.selectedClass === value && value !== '') ? '' : value;
+        renderList();
+      });
+      return btn;
+    }
+
+    bar.appendChild(createChip('全部班級', '', scopedRecords.length));
+    for (var j = 0; j < names.length; j++) {
+      bar.appendChild(createChip(names[j], names[j], counts[names[j]]));
+    }
+  }
+
+  function getFilteredRecords(scopeInfo) {
+    var info = scopeInfo || getTimeScopedRecords();
     var searchEl = getEl('querySearchInput');
     var reasonEl = getEl('queryFilterReason');
     var keyword = searchEl ? searchEl.value.trim().toLowerCase() : '';
     var selectedReason = reasonEl ? reasonEl.value : '';
+    var selectedClass = state.selectedClass;
+    var todayIso = info.todayIso;
 
-    var filtered = state.allRecords.filter(function (rec) {
+    var filtered = info.scoped.filter(function (rec) {
       if (!rec) return false;
+      if (selectedClass && (rec.className || '').trim() !== selectedClass) {
+        return false;
+      }
       if (selectedReason && rec.reason !== selectedReason) {
         return false;
       }
@@ -249,15 +363,25 @@
       return true;
     });
 
+    // 未來異動依日期由近到遠排序；已過期排在後面且依日期由新到舊
     filtered.sort(function (a, b) {
+      var expA = isRecordExpired(a, todayIso);
+      var expB = isRecordExpired(b, todayIso);
+      if (expA !== expB) return expA ? 1 : -1;
+
+      var da = getEffectiveDate(a);
+      var db = getEffectiveDate(b);
+      if (da && db && da !== db) {
+        return expA ? db.localeCompare(da) : da.localeCompare(db);
+      }
+      if (da && !db) return -1;
+      if (!da && db) return 1;
+
       var ta = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
       var tb = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
       if (isNaN(ta)) ta = 0;
       if (isNaN(tb)) tb = 0;
-      if (tb !== ta) return tb - ta;
-      var da = a.newDate || a.origDate || '';
-      var db = b.newDate || b.origDate || '';
-      return db.localeCompare(da);
+      return tb - ta;
     });
 
     return filtered;
@@ -280,9 +404,10 @@
     return box;
   }
 
-  function buildRecordCard(record) {
+  function buildRecordCard(record, todayIso) {
+    var expired = isRecordExpired(record, todayIso || getTodayIsoDate());
     var card = doc.createElement('article');
-    card.className = 'qr-card';
+    card.className = 'qr-card' + (expired ? ' is-expired' : '');
 
     // Top row: reason badge + class name + teacher
     var top = doc.createElement('div');
@@ -302,6 +427,13 @@
 
     titleWrap.appendChild(badge);
     titleWrap.appendChild(classHeading);
+
+    if (expired) {
+      var expBadge = doc.createElement('span');
+      expBadge.className = 'qr-expired-badge';
+      expBadge.textContent = '已過期';
+      titleWrap.appendChild(expBadge);
+    }
 
     var teacherTag = doc.createElement('span');
     teacherTag.className = 'qr-teacher-tag';
@@ -392,23 +524,49 @@
     var container = getEl('resultList');
     var countEl = getEl('queryResultCount');
     var exportAllBtn = getEl('btnExportAllIcs');
+    var toggleExpiredBtn = getEl('toggleExpiredBtn');
     if (!container) return;
 
-    var filtered = getFilteredRecords();
-    var total = state.allRecords.length;
+    var scopeInfo = getTimeScopedRecords();
+    renderClassChips(scopeInfo.scoped);
+
+    var filtered = getFilteredRecords(scopeInfo);
+    var totalAll = state.allRecords.length;
+    var activeCount = scopeInfo.active.length;
+    var expiredCount = scopeInfo.expired.length;
+
+    if (toggleExpiredBtn) {
+      if (expiredCount > 0) {
+        toggleExpiredBtn.hidden = false;
+        toggleExpiredBtn.className = 'qr-expired-toggle' + (state.showExpired ? ' is-active' : '');
+        toggleExpiredBtn.setAttribute('aria-pressed', state.showExpired ? 'true' : 'false');
+        toggleExpiredBtn.textContent = state.showExpired
+          ? '隱藏已過期 (' + expiredCount + ')'
+          : '顯示已過期 (' + expiredCount + ')';
+      } else {
+        toggleExpiredBtn.hidden = true;
+      }
+    }
+
+    var searchVal = (getEl('querySearchInput') && getEl('querySearchInput').value.trim()) || '';
+    var reasonVal = (getEl('queryFilterReason') && getEl('queryFilterReason').value) || '';
+    var hasFilter = Boolean(searchVal || reasonVal || state.selectedClass);
 
     if (countEl) {
-      var searchVal = (getEl('querySearchInput') && getEl('querySearchInput').value.trim()) || '';
-      var reasonVal = (getEl('queryFilterReason') && getEl('queryFilterReason').value) || '';
-      if (searchVal || reasonVal) {
-        countEl.textContent = '符合條件 ' + filtered.length + ' 筆（本部門共 ' + total + ' 筆）';
+      if (hasFilter) {
+        countEl.textContent = '符合條件 ' + filtered.length + ' 筆（目前範圍 ' + scopeInfo.scoped.length + ' 筆）';
+      } else if (expiredCount > 0 && !state.showExpired) {
+        countEl.textContent = '近期異動 ' + activeCount + ' 筆（已自動隱藏 ' + expiredCount + ' 筆過期）';
       } else {
-        countEl.textContent = '共 ' + total + ' 筆課程異動';
+        countEl.textContent = '共 ' + scopeInfo.scoped.length + ' 筆課程異動';
       }
     }
 
     if (exportAllBtn) {
-      exportAllBtn.disabled = total === 0;
+      exportAllBtn.disabled = filtered.length === 0;
+      exportAllBtn.textContent = hasFilter
+        ? '匯出目前篩選異動 (' + filtered.length + ' 筆 .ics)'
+        : '一鍵匯出本部門近期異動 (.ics)';
     }
 
     while (container.firstChild) {
@@ -421,14 +579,23 @@
 
       var title = doc.createElement('p');
       title.className = 'qr-empty-title';
-      title.textContent = total === 0 ? '目前尚無課程異動公告' : '找不到符合篩選條件的異動紀錄';
+      if (totalAll === 0) {
+        title.textContent = '目前尚無課程異動公告';
+      } else if (!hasFilter && activeCount === 0 && expiredCount > 0 && !state.showExpired) {
+        title.textContent = '目前沒有今日起的近期課程異動';
+      } else {
+        title.textContent = '找不到符合篩選條件的異動紀錄';
+      }
 
       var desc = doc.createElement('p');
       desc.className = 'qr-empty-desc';
-      desc.textContent =
-        total === 0
-          ? '本部門目前沒有調課、補課、加課或停課資訊；如有疑問歡迎透過 LINE 群組或致電洽詢。'
-          : '請嘗試清除搜尋關鍵字或切換異動事由條件。';
+      if (totalAll === 0) {
+        desc.textContent = '本部門目前沒有調課、補課、加課或停課資訊；如有疑問歡迎透過 LINE 群組或致電洽詢。';
+      } else if (!hasFilter && activeCount === 0 && expiredCount > 0 && !state.showExpired) {
+        desc.textContent = '過去共有 ' + expiredCount + ' 筆已過期異動，如需查閱請點選上方「顯示已過期」按鈕。';
+      } else {
+        desc.textContent = '請嘗試切換班級、清除搜尋關鍵字或變更異動事由條件。';
+      }
 
       empty.appendChild(title);
       empty.appendChild(desc);
@@ -438,7 +605,7 @@
 
     var frag = doc.createDocumentFragment();
     for (var i = 0; i < filtered.length; i++) {
-      frag.appendChild(buildRecordCard(filtered[i]));
+      frag.appendChild(buildRecordCard(filtered[i], scopeInfo.todayIso));
     }
     container.appendChild(frag);
   }
@@ -477,6 +644,7 @@
     var searchEl = getEl('querySearchInput');
     var reasonEl = getEl('queryFilterReason');
     var exportAllBtn = getEl('btnExportAllIcs');
+    var toggleExpiredBtn = getEl('toggleExpiredBtn');
 
     if (searchEl) {
       searchEl.addEventListener('input', renderList);
@@ -484,17 +652,24 @@
     if (reasonEl) {
       reasonEl.addEventListener('change', renderList);
     }
+    if (toggleExpiredBtn) {
+      toggleExpiredBtn.addEventListener('click', function () {
+        state.showExpired = !state.showExpired;
+        renderList();
+      });
+    }
     if (exportAllBtn) {
       exportAllBtn.addEventListener('click', function () {
         if (!global.CalendarExport) {
           showToast('行事曆匯出模組尚未載入，請重新整理頁面。', 'warn');
           return;
         }
-        if (state.allRecords.length === 0) {
-          showToast('本部門目前無可匯出的課程異動紀錄。', 'warn');
+        var targetRecords = getFilteredRecords();
+        if (targetRecords.length === 0) {
+          showToast('目前無可匯出的課程異動紀錄。', 'warn');
           return;
         }
-        var res = global.CalendarExport.downloadBatch(state.allRecords, state.pageMeta);
+        var res = global.CalendarExport.downloadBatch(targetRecords, state.pageMeta);
         if (res && res.downloaded) {
           showToast('已成功匯出 ' + res.count + ' 筆課程異動至行事曆檔 (.ics)', 'success');
         } else {
